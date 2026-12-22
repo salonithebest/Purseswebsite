@@ -1,10 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Form, Button, Card, Container, Spinner, Alert, Row, Col } from 'react-bootstrap';
+import React, { useMemo, useState } from 'react';
+import { Container, Row, Col, Form, Spinner, Alert } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useAuth } from '../context/AuthContext';
+import { apiUrl } from '../utils/api';
 import './register.css';
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Register = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [form, setForm] = useState({
     name: '',
@@ -12,172 +18,175 @@ const Register = () => {
     password: '',
     cpassword: '',
   });
-
-  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isValid, setIsValid] = useState(false);
+
+  const errors = useMemo(() => {
+    const next = {};
+    if (!form.name.trim()) next.name = 'Name is required';
+    if (!form.email.trim()) next.email = 'Email is required';
+    else if (!emailPattern.test(form.email.trim())) next.email = 'Enter a valid email address';
+    if (!form.password) next.password = 'Password is required';
+    else if (form.password.length < 6) next.password = 'Minimum 6 characters required';
+    if (!form.cpassword) next.cpassword = 'Please confirm your password';
+    else if (form.password !== form.cpassword) next.cpassword = 'Passwords do not match';
+    return next;
+  }, [form]);
+
+  const isValid = Object.keys(errors).length === 0;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
     setServerError('');
   };
 
-  useEffect(() => {
-    validateForm();
-  }, [form]);
-
-  const validateForm = () => {
-    const newErrors = {};
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!form.name.trim()) newErrors.name = 'Name is required';
-    if (!form.email) newErrors.email = 'Email is required';
-    else if (!emailPattern.test(form.email)) newErrors.email = 'Invalid email format';
-
-    if (!form.password) newErrors.password = 'Password is required';
-    else if (form.password.length < 6) newErrors.password = 'Minimum 6 characters';
-
-    if (!form.cpassword) newErrors.cpassword = 'Confirm your password';
-    else if (form.password !== form.cpassword) newErrors.cpassword = 'Passwords do not match';
-
-    setErrors(newErrors);
-    setIsValid(Object.keys(newErrors).length === 0);
+  const handleBlur = (e) => {
+    setTouched((prev) => ({ ...prev, [e.target.name]: true }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setTouched({ name: true, email: true, password: true, cpassword: true });
     if (!isValid) return;
 
     setLoading(true);
+    setServerError('');
     try {
-      const res = await fetch('http://localhost:5000/api/register', {
+      const res = await fetch(apiUrl('/api/auth/register'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: form.name,
-          email: form.email,
+          name: form.name.trim(),
+          email: form.email.trim(),
           password: form.password,
         }),
       });
 
       const data = await res.json();
-
       if (!res.ok) {
         throw new Error(data.message || 'Registration failed');
       }
 
-      // Registration successful
-      navigate('/');
+      if (data.token && data.user) {
+        login({ token: data.token, user: data.user });
+        toast.success('Account created! Welcome to LuxuryLife.');
+        navigate('/', { replace: true });
+      } else {
+        toast.success('Account created! Please sign in.');
+        navigate('/login');
+      }
     } catch (err) {
-      setServerError(err.message);
+      setServerError(err.message || 'Could not connect to server. Make sure the backend is running.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Container fluid className="vh-100 p-0">
-      <Row className="h-100 g-0">
-        {/* Form Column (40%) */}
-        <Col 
-          md={5}
-          className="d-flex align-items-center justify-content-center p-4"
-          style={{
-            background: 'linear-gradient(135deg, #e0f7fa, #80deea, #4dd0e1, #26c6da)'
-          }}
-        >
-          <Card className="register-card p-4 shadow-lg" style={{ width: '100%', maxWidth: '400px' }}>
-            <h3 className="text-center mb-4 text-white">Register</h3>
-            <Form onSubmit={handleSubmit} noValidate>
-              {serverError && <Alert variant="danger" className="fade-in-error">{serverError}</Alert>}
-
-              <Form.Group className="mb-3">
-                <Form.Label className="text-white">Name</Form.Label>
-                <Form.Control
-                  type="text"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Enter your name"
-                  isInvalid={!!errors.name}
-                />
-                {errors.name && <div className="fade-in-error">{errors.name}</div>}
-              </Form.Group>
-
-              <Form.Group className="mb-3">
-                <Form.Label className="text-white">Email address</Form.Label>
-                <Form.Control
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="Enter email"
-                  isInvalid={!!errors.email}
-                />
-                {errors.email && <div className="fade-in-error">{errors.email}</div>}
-              </Form.Group>
-
-              <Form.Group className="mb-3">
-                <Form.Label className="text-white">Password</Form.Label>
-                <Form.Control
-                  type="password"
-                  name="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="Password"
-                  isInvalid={!!errors.password}
-                />
-                {errors.password && <div className="fade-in-error">{errors.password}</div>}
-              </Form.Group>
-
-              <Form.Group className="mb-3">
-                <Form.Label className="text-white">Confirm Password</Form.Label>
-                <Form.Control
-                  type="password"
-                  name="cpassword"
-                  value={form.cpassword}
-                  onChange={handleChange}
-                  placeholder="Confirm Password"
-                  isInvalid={!!errors.cpassword}
-                />
-                {errors.cpassword && <div className="fade-in-error">{errors.cpassword}</div>}
-              </Form.Group>
-
-              <Button
-                type="submit"
-                className={`w-100 mt-2 ${isValid ? 'btn-success' : 'glass-button'}`}
-                disabled={!isValid || loading}
-              >
-                {loading ? <Spinner animation="border" size="sm" /> : 'Register'}
-              </Button>
-
-              <div className="text-center mt-3">
-                <span className="text-white">Already a user? </span>
-                <Link to="/login" className="login-link">Login here</Link>
+    <section className="auth-page">
+      <Container fluid className="px-0">
+        <Row className="g-0 h-100">
+          <Col md={6} lg={5} className="auth-form-col">
+            <div className="auth-card">
+              <div className="text-center mb-4">
+                <h1 className="fw-bold mb-1" style={{ fontSize: '2rem' }}>Create Account</h1>
+                <p className="text-muted small mb-0">Join LuxuryLife for exclusive access &amp; 15% off with WELCOME15</p>
               </div>
-            </Form>
-          </Card>
-        </Col>
 
-        {/* Image Column (70%) */}
-        <Col md={7} className="h-100 d-none d-md-block p-0 position-relative">
-          <div className="bg-dark h-100 w-100">
-            <img
-              src="/public/images/Box2.jpg"
-              alt="Modern workspace with clean desk setup, laptop, smartphone, and coffee cup on a wooden surface with morning sunlight"
-              className="h-100 w-100 object-fit-cover"
-              style={{ opacity: 0.9 }}
-            />
-          </div>
-          <div className="position-absolute bottom-0 start-0 p-5 text-white">
-            <h2 className="fw-bold">Join Our Community</h2>
-            <p className="mb-0">Create an account to get started!</p>
-          </div>
-        </Col>
-      </Row>
-    </Container>
+              {serverError && <Alert variant="danger" className="py-2 small">{serverError}</Alert>}
+
+              <Form onSubmit={handleSubmit} noValidate>
+                <Form.Group className="mb-3" controlId="regName">
+                  <Form.Label className="small fw-semibold">Full Name</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="Enter your name"
+                    isInvalid={touched.name && Boolean(errors.name)}
+                  />
+                  <Form.Control.Feedback type="invalid">{errors.name}</Form.Control.Feedback>
+                </Form.Group>
+
+                <Form.Group className="mb-3" controlId="regEmail">
+                  <Form.Label className="small fw-semibold">Email address</Form.Label>
+                  <Form.Control
+                    type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="you@example.com"
+                    isInvalid={touched.email && Boolean(errors.email)}
+                  />
+                  <Form.Control.Feedback type="invalid">{errors.email}</Form.Control.Feedback>
+                </Form.Group>
+
+                <Form.Group className="mb-3" controlId="regPassword">
+                  <Form.Label className="small fw-semibold">Password</Form.Label>
+                  <Form.Control
+                    type="password"
+                    name="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="Minimum 6 characters"
+                    isInvalid={touched.password && Boolean(errors.password)}
+                  />
+                  <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
+                </Form.Group>
+
+                <Form.Group className="mb-4" controlId="regConfirmPassword">
+                  <Form.Label className="small fw-semibold">Confirm Password</Form.Label>
+                  <Form.Control
+                    type="password"
+                    name="cpassword"
+                    value={form.cpassword}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="Re-enter your password"
+                    isInvalid={touched.cpassword && Boolean(errors.cpassword)}
+                  />
+                  <Form.Control.Feedback type="invalid">{errors.cpassword}</Form.Control.Feedback>
+                </Form.Group>
+
+                <button type="submit" className="btn-luxury w-100 py-2" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <Spinner animation="border" size="sm" /> Creating account...
+                    </>
+                  ) : (
+                    'Create Account'
+                  )}
+                </button>
+
+                <div className="text-center mt-4 small text-muted">
+                  Already have an account?{' '}
+                  <Link to="/login" className="auth-link">
+                    Sign in here
+                  </Link>
+                </div>
+              </Form>
+            </div>
+          </Col>
+
+          <Col md={6} lg={7} className="d-none d-md-block auth-image-col">
+            <div className="auth-image-overlay">
+              <h2 className="fw-bold mb-2" style={{ fontSize: '2.2rem' }}>
+                Join Our Community
+              </h2>
+              <p className="mb-0" style={{ opacity: 0.9, maxWidth: 440 }}>
+                Unlock early previews, faster checkout, saved favorites, and personalized recommendations.
+              </p>
+            </div>
+          </Col>
+        </Row>
+      </Container>
+    </section>
   );
 };
 

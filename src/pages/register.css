@@ -1,64 +1,53 @@
-.register-section {
-  background: linear-gradient(to right, #89f7fe, #66a6ff);
-height:800px;
+.auth-page {
+  min-height: calc(100vh - 140px);
   display: flex;
-  justify-content: center;
+  align-items: stretch;
+  background: var(--brand-bg);
+}
+
+.auth-form-col {
+  display: flex;
   align-items: center;
-  animation: fadeIn 1s ease-in-out;
+  justify-content: center;
+  padding: 2.5rem 1.25rem;
 }
 
-.register-card {
+.auth-card {
   width: 100%;
-  max-width: 500px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  animation: slideUp 0.8s ease forwards;
+  max-width: 440px;
+  background: #fff;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+  box-shadow: var(--shadow-md);
 }
 
-.glass-button {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+.auth-image-col {
+  position: relative;
+  min-height: 460px;
+  background-image: url('/images/Box2.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.auth-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(14, 50, 36, 0.82) 0%, rgba(14, 50, 36, 0.25) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 3rem;
   color: #fff;
-  transition: 0.3s;
 }
 
-.glass-button:hover {
-  background: rgba(255, 255, 255, 0.4);
-  color: #000;
+.auth-link {
+  color: var(--brand-primary);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    background-position: left;
-  }
-  to {
-    opacity: 1;
-    background-position: right;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-.login-link {
-  color: #00ffe1;
-  font-weight: 500;
+.auth-link:hover {
   text-decoration: underline;
-  transition: 0.3s ease;
-}
-
-.login-link:hover {
-  color: #ffffff;
-  text-shadow: 0 0 10px #00ffe1;
+  color: var(--brand-primary-dark);
 }

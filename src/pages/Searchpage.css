@@ -1,73 +1,64 @@
-.search-container {
-  display: flex;
-  gap: 20px;
-  padding: 20px;
+.search-page {
+  padding: 2rem 0 4rem;
 }
 
-.filter-sidebar {
-  width: 220px;
+.filter-panel {
   background: #fff;
-  padding: 15px;
-  border-radius: 10px;
-  box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
 }
 
-.search-input {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+@media (min-width: 992px) {
+  .filter-panel {
+    position: sticky;
+    top: 132px;
+  }
 }
 
-.brand-buttons button,
-.price-buttons button {
-  display: block;
-  margin-bottom: 8px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: #f8f8f8;
-  border: 1px solid #ddd;
+.filter-group-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--brand-muted);
+  font-weight: 700;
+  margin-bottom: 0.65rem;
+}
+
+.filter-chip {
+  border: 1px solid var(--brand-border);
+  background: #fff;
+  color: var(--brand-charcoal);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.brand-buttons button.active {
-  background: #d4af37;
-  color: white;
+.filter-chip:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
 }
 
-.reset-btn {
-  margin-top: 10px;
-  background: #ff4444;
-  color: white;
-  padding: 8px 10px;
-  border-radius: 6px;
+.filter-chip.active {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+.active-filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
   border: none;
   cursor: pointer;
-}
-
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-  flex-grow: 1;
-}
-
-.product-card {
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
-  text-align: center;
-  padding: 10px;
-}
-
-.product-card img {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-}
-
-.price {
-  font-weight: bold;
-  color: #d4af37;
 }

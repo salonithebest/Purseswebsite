@@ -1,54 +1,96 @@
 import React, { useEffect } from 'react';
-import '/src/pages/Home.css';
-
+import { Container, Row, Col } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
-import { Container, Row, Col, Card } from 'react-bootstrap';
-const PopularProducts = () => { 
+import ProductCard from '../components/ProductCard';
+import './Home.css';
+
+const popularProducts = [
+  {
+    id: 'pop-dior-1',
+    title: 'Dior Classic Lady Tote',
+    brand: 'Dior',
+    category: 'Tote',
+    price: 9499,
+    discountPrice: 7999,
+    rating: 4.9,
+    reviews: 182,
+    color: 'Black',
+    image: '/images/_dior-removebg-preview.png',
+    description: 'Signature quilted silhouette with gold-tone charms and structured top handles.',
+  },
+  {
+    id: 'pop-dior-2',
+    title: 'Dior Micro Elegance Bag',
+    brand: 'Dior',
+    category: 'Crossbody',
+    price: 6499,
+    discountPrice: 5499,
+    rating: 4.8,
+    reviews: 145,
+    color: 'Beige',
+    image: '/images/dior2-removebg-preview.png',
+    description: 'Compact day-to-evening bag crafted for effortless elegance.',
+  },
+  {
+    id: 'pop-lv-3',
+    title: 'Louis Vuitton Signature Purse',
+    brand: 'Louis Vuitton',
+    category: 'Shoulder Bag',
+    price: 10999,
+    discountPrice: 9299,
+    rating: 4.9,
+    reviews: 230,
+    color: 'Brown',
+    image: '/images/LvPurse-removebg-preview.png',
+    description: 'Refined monogram aesthetic paired with supple leather trim.',
+  },
+  {
+    id: 'pop-prada-4',
+    title: 'Prada Galleria Mini',
+    brand: 'Prada',
+    category: 'Top Handle',
+    price: 7499,
+    discountPrice: 6199,
+    rating: 4.7,
+    reviews: 164,
+    color: 'Black',
+    image: '/images/prada2-removebg-preview.png',
+    description: 'Architectural leather handbag with signature enamel triangle emblem.',
+  },
+];
+
+const PopularProducts = () => {
   useEffect(() => {
-    AOS.init({ duration: 1000 });
+    AOS.init({ duration: 750, once: true });
   }, []);
 
-  const products = [
-    { id: 1, price: "₹7,999", image: "/public/images/_dior-removebg-preview.png" },
-    { id: 2, price: "₹5,499", image: "/public/images/dior2-removebg-preview.png" },
-    { id: 3, price: "₹9,299", image: "/public/images/LvPurse-removebg-preview.png" },
-    { id: 4, price: "₹6,199", image: "/public/images/prada2-removebg-preview.png" }
-  ];
-
   return (
-    <Container className="w-100">
-      <div className="text-center mb-5">
-        <h1 className="fw-bold mb-3 clr" data-aos="fade-up">Popular This Week</h1>
-        <p className="text-muted" data-aos="fade-up" data-aos-delay="100">Discover our most loved handbags</p>
-      </div>
-      <Row>
-        {products.map((product) => (
-          <Col key={product.id} sm={6} lg={3} className="mb-4">
-            <Card className="border-0 h-100 product-card">
-              <div 
-                className="card-img-top position-relative overflow-hidden d-flex justify-content-center align-items-center"
-                style={{ height: '400px', background: 'transparent' }}
-              >
-                <img 
-                  src={product.image}
-                  alt=""
-                  className="img-fluid"
-                  style={{ maxHeight: '500px', objectFit: 'contain' }}
-                  data-aos="zoom-in"
-                  data-aos-delay={product.id * 150}
-                />
-              </div>
-              <Card.Body className="text-center">
-                <Card.Text className="fw-bold text-primary" style={{ fontSize: '1.2rem' }}>
-                  {product.price}
-                </Card.Text>
-              </Card.Body>
-            </Card>
-          </Col>
-        ))}
-      </Row>
-    </Container>
-  )
-}
+    <section className="py-5">
+      <Container>
+        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end text-center text-md-start mb-4 gap-2">
+          <div>
+            <h2 className="section-heading" data-aos="fade-up">Popular This Week</h2>
+            <p className="text-muted mb-0" data-aos="fade-up" data-aos-delay="80">
+              Our most coveted silhouettes loved by collectors.
+            </p>
+          </div>
+          <Link to="/search" className="btn-luxury-outline align-self-center align-self-md-end text-decoration-none">
+            View All Handbags
+          </Link>
+        </div>
+
+        <Row className="g-3 g-md-4">
+          {popularProducts.map((product, idx) => (
+            <Col key={product.id} xs={12} sm={6} lg={3} data-aos="fade-up" data-aos-delay={idx * 70}>
+              <ProductCard product={product} badgeText="Popular" containImage />
+            </Col>
+          ))}
+        </Row>
+      </Container>
+    </section>
+  );
+};
+
 export default PopularProducts;

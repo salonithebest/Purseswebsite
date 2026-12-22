@@ -1,60 +1,44 @@
 import React from 'react';
-import { Container, Row, Col, Card } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { Container, Row, Col } from 'react-bootstrap';
+import ProductCard from '../components/ProductCard';
 import './HolidayCollection.css';
 
-const ProductCard = ({ product, index }) => {
-  const navigate = useNavigate();
+const holidayProducts = [
+  { id: 'holi-1', image: '/images/holi1.jpg', title: 'Martina Holiday Tote', brand: 'LuxuryLife', category: 'Tote', price: 5999, discountPrice: 5499, rating: 4.8 },
+  { id: 'holi-2', image: '/images/holi2.webp', title: 'Destiny Evening Tote', brand: 'LuxuryLife', category: 'Tote', price: 4999, discountPrice: 4499, rating: 4.7 },
+  { id: 'holi-3', image: '/images/holi3.jpg', title: 'Soleil Festive Crossbody', brand: 'Dior', category: 'Crossbody', price: 3499, discountPrice: 2999, rating: 4.6 },
+  { id: 'holi-4', image: '/images/holi4.webp', title: 'Amalfi Shoulder Bag', brand: 'Gucci', category: 'Shoulder Bag', price: 3999, discountPrice: 3499, rating: 4.7 },
+  { id: 'holi-5', image: '/images/holi5.webp', title: 'Velvet Martina Tote', brand: 'LuxuryLife', category: 'Tote', price: 5999, discountPrice: 5499, rating: 4.9 },
+  { id: 'holi-6', image: '/images/holi6.jpg', title: 'Destiny Gold Clasp Tote', brand: 'Prada', category: 'Tote', price: 4999, discountPrice: 4499, rating: 4.6 },
+  { id: 'holi-7', image: '/images/holi7.webp', title: 'Soleil Pearl Crossbody', brand: 'Chanel', category: 'Crossbody', price: 3499, discountPrice: 2999, rating: 4.8 },
+  { id: 'holi-8', image: '/images/holi8.webp', title: 'Amalfi Ivory Shoulder Bag', brand: 'LuxuryLife', category: 'Shoulder Bag', price: 3999, discountPrice: 3499, rating: 4.5 },
+  { id: 'holi-9', image: '/images/holi9.webp', title: 'Destiny Crimson Tote', brand: 'Dior', category: 'Tote', price: 4999, discountPrice: 4499, rating: 4.7 },
+  { id: 'holi-10', image: '/images/holi10.webp', title: 'Soleil Midnight Crossbody', brand: 'Saint Laurent', category: 'Crossbody', price: 3499, discountPrice: 2999, rating: 4.8 },
+  { id: 'holi-11', image: '/images/holi11.webp', title: 'Amalfi Champagne Bag', brand: 'LuxuryLife', category: 'Shoulder Bag', price: 3999, discountPrice: 3499, rating: 4.6 },
+];
 
-  const handleClick = () => {
-    navigate(`/product/${index}`, { state: { product } });
-  };
-
-  return (
-    <Card className="product-card" onClick={handleClick} style={{ cursor: 'pointer' }}>
-      <div className="image-wrapper">
-        <Card.Img variant="top" src={product.image} />
+const HolidayCollection = () => (
+  <div>
+    <div className="collection-banner">
+      <img src="/images/HolidayCollect.webp" alt="Holiday Collection" />
+      <div className="collection-banner-overlay">
+        <h1>Holiday Collection</h1>
+        <p>Celebratory silhouettes and limited-edition finishes designed for unforgettable evenings.</p>
       </div>
-      <Card.Body>
-        <Card.Title className="product-title">{product.title}</Card.Title>
-        <Card.Text className="product-price">{product.price}</Card.Text>
-      </Card.Body>
-    </Card>
-  );
-};
-
-const HolidayCollection = () => {
-  const products = [
-    { image: '/images/holi1.jpg', title: 'MARTINA TOTE BAG', price: '₹5,499' },
-    { image: '/images/holi2.webp', title: 'DESTINY TOTE BAG', price: '₹4,499' },
-    { image: '/images/holi3.jpg', title: 'SOLEIL CROSSBODY BAG', price: '₹2,999' },
-    { image: '/images/holi4.webp', title: 'AMALFI SHOULDER BAG', price: '₹3,499' },
-    { image: '/images/holi5.webp', title: 'MARTINA TOTE BAG', price: '₹5,499' },
-    { image: '/images/holi6.jpg', title: 'DESTINY TOTE BAG', price: '₹4,499' },
-    { image: '/images/holi7.webp', title: 'SOLEIL CROSSBODY BAG', price: '₹2,999' },
-    { image: '/images/holi8.webp', title: 'AMALFI SHOULDER BAG', price: '₹3,499' },
-    { image: '/images/holi9.webp', title: 'DESTINY TOTE BAG', price: '₹4,499' },
-    { image: '/images/holi10.webp', title: 'SOLEIL CROSSBODY BAG', price: '₹2,999' },
-    { image: '/images/holi11.webp', title: 'AMALFI SHOULDER BAG', price: '₹3,499' }
-  ];
-
-  return (
-    <div>
-      <div className="banner">
-        <img src="/images/HolidayCollect.webp" alt="Holiday Collection" />
-      </div>
-      <Container fluid>
-        <h2 className="my-4 text-center">Holiday Collection</h2>
-        <Row className="justify-content-center">
-          {products.map((product, index) => (
-            <Col key={index} xs={12} sm={6} md={4} lg={3}>
-              <ProductCard product={product} index={index} />
-            </Col>
-          ))}
-        </Row>
-      </Container>
     </div>
-  );
-};
+    <Container className="py-5">
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <span className="text-muted small">{holidayProducts.length} pieces</span>
+      </div>
+      <Row className="g-3 g-md-4">
+        {holidayProducts.map((product) => (
+          <Col key={product.id} xs={12} sm={6} md={4} lg={3}>
+            <ProductCard product={product} badgeText="Holiday" />
+          </Col>
+        ))}
+      </Row>
+    </Container>
+  </div>
+);
 
 export default HolidayCollection;
